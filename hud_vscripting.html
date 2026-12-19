@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD scripting - L4D2 360 / PGK documentation</title><link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="index.html">L4D2 360 / PGK documentation</a><nav><a href="index.html">Overview</a><a href="features.html">Features</a><a href="hud_vscripting.html" class="on">HUD scripting</a><a href="commands.html">Commands &amp; cvars</a><a href="entities/index.html">Entities</a><a href="crossplay.html">Crossplay &amp; PC</a></nav></header><div class="layout"><aside class="side"><div class="filter"><input id="pagefilter" type="search" placeholder="Filter rows on this page" aria-label="Filter rows on this page"><span id="filtercount"></span></div><div class="toc"><a class="t2" href="#rules-that-apply-to-all-of-them">Rules that apply to all of them</a><a class="t2" href="#messagepanel">messagepanel</a><a class="t2" href="#hint">hint</a><a class="t2" href="#keyhint">keyhint</a><a class="t2" href="#caption">caption</a><a class="t2" href="#damage">damage</a><a class="t2" href="#blood">blood</a><a class="t2" href="#fade-shake">fade / shake</a><a class="t2" href="#viewrender">viewrender</a><a class="t2" href="#zoom">zoom</a><a class="t2" href="#hud">hud</a><a class="t2" href="#survivaltimer">survivaltimer</a><a class="t2" href="#usebar">usebar</a><a class="t2" href="#scavengeprogress">scavengeprogress</a><a class="t2" href="#infowindow">infowindow</a><a class="t2" href="#commentary">commentary</a><a class="t2" href="#viewport-panels">Viewport panels</a><a class="t2" href="#rematch">rematch</a><a class="t2" href="#locator">locator</a><a class="t2" href="#screenoverlay">screenoverlay</a><a class="t2" href="#hudvote">hudvote</a><a class="t2" href="#radialmenu">radialmenu</a><a class="t2" href="#buttons">buttons</a></div></aside><main><div class="banner">Every HUD the game can show, as a VScript object (Xbox 360 port).</div><h1>HUD scripting</h1><p class="srcline">Source: <code>HUD_vscripting.txt</code> (465 lines) - original title: <i>HUD VSCRIPTING  (2026-12-01)</i></p><p class="txt">Every HUD the game can show on a player's screen, as a script object. Call an object's functions on a player or on the level:</p>
+<pre class="code">self messagepanel.send( "Hello" )     // that player only
+level messagepanel.send( "Hello" )    // every player
+messagepanel.send( "Hello" )          // no object = the level as well</pre>
+<p class="txt">Every player sees it, patched or not, unless a note says "patched players only".</p>
+<h3 id="rules-that-apply-to-all-of-them">Rules that apply to all of them <a class="hl" href="#rules-that-apply-to-all-of-them" title="Link to this section">#</a></h3>
+<table class="entries "><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody>
+<tr class="entry" id="e-self-level"><td class="key"><code>self / level</code> <a class="hl" href="#e-self-level">#</a></td><td class="desc">a player entity = that player; level (or no object) = every player. <code>level</code> is spriglib's (it sets it up); without spriglib/developer_nut, call with no object instead<br>Each player and the level keep their own text, colour, timer, ...</td></tr>
+<tr class="entry" id="e-new-lines"><td class="key"><code>New lines</code> <a class="hl" href="#e-new-lines">#</a></td><td class="desc">"&lt;cr&gt;" or "\n" (also typed as the two characters \ and n, e.g. from a console command) start a new line wherever the HUD can show more than one line</td></tr>
+<tr class="entry" id="e-send-text"><td class="key"><code>.send( text )</code> <a class="hl" href="#e-send-text">#</a></td><td class="desc">puts in the text; it does NOT show the HUD</td></tr>
+<tr class="entry" id="e-show-hide"><td class="key"><code>.show() / .hide()</code> <a class="hl" href="#e-show-hide">#</a></td><td class="desc">the HUD only appears when show() is called</td></tr>
+<tr class="entry" id="e-clear"><td class="key"><code>.clear()</code> <a class="hl" href="#e-clear">#</a></td><td class="desc">empties the text (the HUD stays up if it is up)</td></tr>
+<tr class="entry" id="e-time-sec"><td class="key"><code>.time( sec )</code> <a class="hl" href="#e-time-sec">#</a></td><td class="desc">seconds it stays up once shown, then it hides itself. Calling .time() again while it is up restarts the countdown from now. 0 = until hidden</td></tr>
+<tr class="entry" id="e-visible"><td class="key"><code>.visible()</code> <a class="hl" href="#e-visible">#</a></td><td class="desc">true while it is up</td></tr>
+<tr class="entry" id="e-colours"><td class="key"><code>Colours</code> <a class="hl" href="#e-colours">#</a></td><td class="desc">( r, g, b ), Vector( r, g, b ), "r g b" or [ r, g, b ], each 0-255</td></tr>
+<tr class="entry" id="e-reading-a-value"><td class="key"><code>Reading a value</code> <a class="hl" href="#e-reading-a-value">#</a></td><td class="desc">put it in a local first:   local up = self messagepanel.visible() ("a" + ( self messagepanel.visible() ) does not compile on the 360 VM)</td></tr>
+<tr class="entry" id="e-map-change"><td class="key"><code>Map change</code> <a class="hl" href="#e-map-change">#</a></td><td class="desc">everything is cleared when the next map loads</td></tr>
+</tbody></table>
+<h3 id="messagepanel">messagepanel <span class="hsub">CHudMessagePanel - the big dark panel with a coloured text</span> <a class="hl" href="#messagepanel" title="Link to this section">#</a></h3>
+<p class="txt">.send( text ) .color( r, g, b ) .show() .hide() .clear() .time( sec ) .visible() The colour is the colour of the whole text. Patched players also get inline colours:<br>"&lt;clr:255,0,0&gt;red &lt;r&gt;normal", a bigger font, no "Press ... to close" line. No length limit: text longer than one message (255 bytes) is sent in several messages, cut at line breaks (or spaces), and every player's game puts them together - only the screen space limits it.</p>
+<pre class="code">self messagepanel.send( "Round 2&lt;cr&gt;Survive for 60 seconds" )
+self messagepanel.color( Vector( 255, 200, 0 ) )
+self messagepanel.time( 3 )             // displays for 3 seconds once shown
+self messagepanel.show()
+...
+self messagepanel.time( 3 )             // still up: the 3 seconds start again now</pre>
+<pre class="code">level messagepanel.send( "&lt;clr:255,0,0&gt;Tank incoming!&lt;r&gt;&lt;cr&gt;Get to the saferoom" )
+level messagepanel.show()</pre>
+<h3 id="hint">hint <span class="hsub">CHudHintDisplay - small hint text (top left on the 360)</span> <a class="hl" href="#hint" title="Link to this section">#</a></h3>
+<p class="txt">.send( text ) .show() .hide() .clear() .time( sec ) .visible()</p>
+<pre class="code">self hint.send( "Press USE on the generator" )
+self hint.time( 5 )
+self hint.show()</pre>
+<h3 id="keyhint">keyhint <span class="hsub">CHudHintKeyDisplay - key hint on the right</span> <a class="hl" href="#keyhint" title="Link to this section">#</a></h3>
+<p class="txt">.index( n ) .send( "#token" ) .show() .hide() .clear() .time( sec ) .visible() Custom text is not possible, also not with %reload% style keys in it: the client first looks the whole text up in its own string tables (localize Find) and returns before drawing anything when it is not a game string; the %key% parts are only filled in after that. On the 360 only the part before the first key is drawn. So pick one of the game's strings: .index( n ) from ::keyhint_list, or any "#token".</p>
+<pre class="code">0  Hold [+attack]                 (L4D_Instructor_explain_heal_interrupted)
+1  Hold [+attack]                 (L4D_Instructor_notify_heal_self_hold)
+2  Hold [+attack2]                (L4D_Instructor_notify_heal_other_near)
+3  Hold [+attack2]                (L4D_Instructor_explain_heal_other_interrupted)
+4  Hold [+attack]                 (L4D_Instructor_notify_use_defibrillator_hold)
+5  Hold [+attack2]                (L4D_Instructor_notify_give_ammo_other_near)
+6  Hold [+attack]                 (L4D_Instructor_notify_give_ammo_self_hold)
+7  Shove Infected away if they get too close. Press [+attack2]
+8  Break through closed doors by repeatedly pressing [+attack2]
+9  Hunters can climb to high places by leaping off of walls in midair. ...
+10 As a Smoker, press [+attack]
+11 If a Survivor is too far away to punch, throw a chunk of debris at them by pressing [+attack2]
+12 Tanks can quickly kill incapacitated Survivors by standing over them and pressing [+attack]
+13 As a Tank, look for walls with glowing outlines. Press [+attack]
+14 As a Tank, keep an eye out for cars with glowing outlines. Press [+attack]
+15 The Survivors have made it ...</pre>
+<pre class="code">self keyhint.index( 7 )
+self keyhint.show()</pre>
+<h3 id="caption">caption <span class="hsub">CHudCloseCaption - a subtitle line</span> <a class="hl" href="#caption" title="Link to this section">#</a></h3>
+<p class="txt">.send( "caption name" ) .index( hash ) .time( sec ) .show() .clear() Only the game's own captions (custom text is not possible), by the caption's name in the caption files (or its hash number). Only players with subtitles on see captions. time = how long it stays (default 4);<br>captions leave on their own.</p>
+<pre class="code">self caption.send( "Coach.WorldC1M1B01" )
+self caption.time( 5 )
+self caption.show()</pre>
+<h3 id="damage">damage <span class="hsub">CHudDamageIndicator - the red marker pointing toward an entity (~2 seconds)</span> <a class="hl" href="#damage" title="Link to this section">#</a></h3>
+<pre class="txtblock">.from( entity ) .amount( 0-127 ) .show()   or   .send( entity, amount )</pre>
+<pre class="code">self damage.send( tank, 60 )</pre>
+<h3 id="blood">blood <span class="hsub">CHudBlood - blood / mud on the screen</span> <a class="hl" href="#blood" title="Link to this section">#</a></h3>
+<pre class="txtblock">.splatter( n ) blood drops   .mud( n ) brown screen   .slash( n ) / .club( n ) heavy red frames   .clear()
+n = strength 1-4 (default 1). Calls in the same frame are merged into one message (like the game does), so
+calling it many times at once no longer lags or crashes the players.</pre>
+<pre class="code">self blood.splatter( 2 )
+level blood.mud()
+self blood.clear()</pre>
+<h3 id="fade-shake">fade / shake <span class="hsub">screen fade and shake</span> <a class="hl" href="#fade-shake" title="Link to this section">#</a></h3>
+<pre class="txtblock">fade.color( r, g, b, alpha = 255 ) .time( sec )  then  .show() (fade to the colour and stay)
+     .hide() (fade back)  .flash() (the colour, fading away)  .clear() (gone at once)
+shake.send( amplitude = 8, frequency = 20, seconds = 1.5 )  .hide() stops it</pre>
+<pre class="code">self fade.color( 0, 0, 0 )
+self fade.time( 2 )
+self fade.show()            // fades to black in 2 s and stays
+self fade.hide()            // back in 2 s
+level fade.color( 255, 255, 255, 180 )
+level fade.flash()
+level shake.send( 10, 30, 2 )</pre>
+<h3 id="viewrender">viewrender <span class="hsub">CCSViewRender - flashbang white-out and night vision</span> <a class="hl" href="#viewrender" title="Link to this section">#</a></h3>
+<pre class="txtblock">.flash( sec )        flashbang white-out that fades over sec seconds
+.show() / .hide()    night vision on / off      .time( sec ) night vision turns itself off after sec s
+.color( Vector( r, g, b ) )   the night vision colour (sends z_nightvision_r / _g / _b to the player;
+                     on level, to every player). Default 255 192 128.</pre>
+<pre class="code">self viewrender.color( Vector( 0, 255, 0 ) )
+self viewrender.show()
+level viewrender.color( Vector( 255, 0, 0 ) )    // every player's night vision turns red
+self viewrender.flash( 3 )</pre>
+<h3 id="zoom">zoom <span class="hsub">the player's field of view</span> <a class="hl" href="#zoom" title="Link to this section">#</a></h3>
+<pre class="txtblock">.fov( degrees, seconds = 0.3 )   .hide() / .clear() back to normal</pre>
+<pre class="code">self zoom.fov( 40 )
+self zoom.hide()</pre>
+<h3 id="hud">hud <span class="hsub">parts of the player's own HUD</span> <a class="hl" href="#hud" title="Link to this section">#</a></h3>
+<p class="txt">.hide( part ) / .show( part )</p>
+<pre class="code">"all"        crosshair, weapon, item slots and health bars
+"weapon"     crosshair, weapon / ammo box and item slots
+"items"      weapon / ammo box and item slots
+"health"     every health bar (own and teammates')
+"chat"       the chat lines
+"viewmodel"  the player's own hands and gun</pre>
+<pre class="code">self hud.hide( "health" )
+level hud.hide( "chat" )
+self hud.show( "health" )</pre>
+<h3 id="survivaltimer">survivaltimer <span class="hsub">CHudSurvivalTimer - the survival clock   (PATCHED players only)</span> <a class="hl" href="#survivaltimer" title="Link to this section">#</a></h3>
+<pre class="txtblock">.show() shows it in any game mode   .hide() hides it, also in survival   .clear() back to the game's
+rule (only in survival)   .time( sec )
+survivaltimer() / survivaltimer.value()  -&gt; the clock in seconds (running: since the round started; after the
+round: its final time; no round: 0). Works for everyone (it reads the game's own round times).
+Showing / hiding does not change the time.</pre>
+<pre class="code">level survivaltimer.show()
+local t = survivaltimer()
+printl( "survived " + t + " seconds" )</pre>
+<h3 id="usebar">usebar <span class="hsub">CHudProgressBar - the revive / use progress bar</span> <a class="hl" href="#usebar" title="Link to this section">#</a></h3>
+<pre class="txtblock">.time( sec ) how long it takes to fill (default 5)   .icon( n ) the icon and label   .show() .hide()
+.text( label, subtext = "" )  your own label and second line, for every player: the bar is tied to a hidden
+                     func_button_timed that carries the text (the game's own "use" buttons work this way). It needs
+                     the map to have at least one brush entity (nearly every map). .text() = back to the icons
+icons: 0 medkit, 1 "Healing yourself", 2-5 ammo pack, 6 incendiary, 7 explosive, 8 "Pouring fuel",
+9 "Delivering cola bottles", 10-12 button. It disappears by itself when full.
+.value( n )  hold the bar at n percent (0-100, decimals ok) instead of filling over .time(); call it again any
+             time (before or while it shows) to move it; a held bar stays up (also at 100) until .hide().
+             .value() = back to filling over .time()</pre>
+<pre class="code">self usebar.icon( 8 )
+self usebar.time( 4 )
+self usebar.show()</pre>
+<pre class="code">self usebar.text( "Hacking the door", "Stay close" )
+self usebar.time( 6 )
+self usebar.show()</pre>
+<pre class="code">self usebar.text( "Downloading", "" )      // your own progress: set the value as you go
+self usebar.value( 0 )
+self usebar.show()
+for ( local i = 0; i &lt;= 100; i += 5 ) { self usebar.value( i ); wait .1 }
+self usebar.hide()</pre>
+<h3 id="scavengeprogress">scavengeprogress <span class="hsub">CHudScavengeProgress - the "collected / goal" can counter</span> <a class="hl" href="#scavengeprogress" title="Link to this section">#</a></h3>
+<p class="txt">.count( n ) .goal( n ) .show() .hide() .visible()<br>The level only (one counter for everyone). It uses a game_scavenge_progress_display and the game's scavenge numbers, so do not use it in real scavenge games or on the gas-can finales.</p>
+<pre class="code">level scavengeprogress.goal( 8 )
+level scavengeprogress.count( 3 )
+level scavengeprogress.show()           // 3 / 8</pre>
+<h3 id="infowindow">infowindow <span class="hsub">the info_window message box (title + text)</span> <a class="hl" href="#infowindow" title="Link to this section">#</a></h3>
+<p class="txt">.title( text ) .send( text ) / .text( text ) .layout( name ) .show() .hide() .time( sec ) .clear() Layouts:</p>
+<pre class="code">"nav"          (default) small box, red text, an OK button - every player has it
+"river"        the Cold Stream "finale failed" box, wider - only players with that DLC see it
+"riverescape"  the Cold Stream "escape failed" box - DLC too
+"upgrade"      the upgrade box: title only (plus its OK button)                       } every player has these;
+"zombieintro"  the infected intro box: title only (plus the infected class buttons)  } the rest of the box shows
+"kicklist"     the kick-player list: title only (plus its own texts)                 } the layout's own contents
+"plugin"       the plugin menu: text only (plus 8 empty option buttons)              }
+any other string is used as a layout file path</pre>
+<p class="txt">These are every layout file in the game (base game, DLC, PC copies checked) with a title / text label the box can fill; the others have their labels inside sub-panels, which the box cannot reach.</p>
+<pre class="code">self infowindow.title( "Objective" )
+self infowindow.send( "Find the gas cans&lt;cr&gt;and fill the car" )
+self infowindow.time( 6 )
+self infowindow.show()</pre>
+<pre class="code">level infowindow.layout( "river" )
+level infowindow.title( "Chapter 2" )
+level infowindow.send( "The bridge is out." )
+level infowindow.show()</pre>
+<h3 id="commentary">commentary <span class="hsub">CHudCommentary - the developer-commentary bar   (PATCHED players only)</span> <a class="hl" href="#commentary" title="Link to this section">#</a></h3>
+<pre class="txtblock">.sound( "path/file.wav" )  optional: the sound plays for that player (or everyone) and the bar fills over its
+                           length. A file under sound/ (a leading "sound/" is fine). A soundscript name
+                           ("Player.Heartbeat") plays too (hide() cannot stop it). .mp3 files: the length is
+                           not asked for (.time() is used)
+.soundname( text )         the text at the right of the bar (stock: "1 \ 5"); default = the sound's file name
+                           without folder / extension; soundname( "" ) shows nothing there
+.text( text ) / .send( text )  the text at the left of the bar (stock: the speakers' names); one line
+.time( sec )               how long the bar takes when there is no sound, or its length is unknown. Default 5.
+                           Unlike the other objects .time() does not show or restart anything: it is the length
+.show()                    starts the bar (and the sound) from the beginning; it hides itself when full
+.hide()                    hides it now and stops the sound
+.clear()                   forgets sound, sound name, text and time
+.visible()                 true while the bar runs
+Sizes: the text up to 255 characters, the sound name 63, everything together about 200 (one user message).
+The bar is the stock one: a text longer than about 45 characters runs under the sound name.</pre>
+<pre class="code">self commentary.text( "Welcome to the safe room" )
+self commentary.sound( "commentary/com-welcome.wav" )
+self commentary.soundname( "Dev commentary" )
+self commentary.show()</pre>
+<pre class="code">level commentary.text( "Everybody: 10 seconds" )
+level commentary.time( 10 )
+level commentary.show()</pre>
+<h3 id="viewport-panels">Viewport panels <span class="hsub">.show() .hide() .time( sec ) .visible()</span> <a class="hl" href="#viewport-panels" title="Link to this section">#</a></h3>
+<pre class="txtblock">scoreboard          CTerrorClientScoreBoardDialog - the scoreboard
+survivalscoreboard  CFullscreenSurvivalModeScoreboard - survival end-of-round screen
+survivalshutdown    CSurvivalModeShutdown - "SERVER SHUTTING DOWN" (survival)
+vsshutdown          CVsModeShutdown - "SERVER SHUTTING DOWN" (competitive modes)
+readycountdown      CReadyCountdown - "N SECONDS UNTIL ROUND BEGINS", plus its number:
+                      readycountdown.start( sec )  count down from sec (no sec: go on after a pause, or start the
+                                                   last count again)
+                      readycountdown.pause()       hold the number      readycountdown.reset()  stop it (0)
+                      readycountdown()             -&gt; the number it shows now (also readycountdown.value())
+                    The number is the same for every player (it is the game's round-setup countdown; a versus
+                    round start uses it too). The panel only fits 3 digits.
+zombieintro         CZombieIntroPanel - "YOU ARE NOW INFECTED"
+transitionstats     CTransitionStatsPanel - the end-of-chapter screen
+specgui             CTerrorSpectatorGUI - the spectator bars
+vsresults           CFullscreenVersusModeResults - each team's points
+vsscoreboard        CFullscreenVersusModeScoreboard: .show( yours, enemy, chapter, enemychapter )
+None of them takes a patched player's controller. Unpatched players: the scoreboard and the infected
+intro take their controller until hidden (use .time()).</pre>
+<pre class="code">self zombieintro.time( 4 )
+self zombieintro.show()
+level readycountdown.start( 30 )
+level readycountdown.show()
+local left = readycountdown()
+level vsscoreboard.show( 500, 300, 0, 0 )</pre>
+<h3 id="rematch">rematch <span class="hsub">CPZEndGamePanel - the versus "REMATCH" vote box (only the panel)</span> <a class="hl" href="#rematch" title="Link to this section">#</a></h3>
+<p class="txt">.show() .hide() .time( sec ) .count( players, yes, no ) .pass() .fail() .voted( true / false )</p>
+<pre class="code">level rematch.show()
+level rematch.count( 4, 2, 1 )
+level rematch.pass()</pre>
+<h3 id="locator">locator <span class="hsub">CLocatorPanel - the game instructor's hints (icon + caption, arrow at the edge)</span> <a class="hl" href="#locator" title="Link to this section">#</a></h3>
+<p class="txt">.index( n ) / .send( "event" ) .target( entity ) .show() .hide() .time( sec ) .clear() Custom text is not possible: captions are the game's lesson strings. .index( n ) picks from ::locator_list ([ event, per-player, caption, event fields ]); target = where the icon sits (default the player it is shown to). hide() hides every hint (the game's own too) until the next show(); on patched players hidden hints are also closed, so they do not come back with the next show(). Players with the game's hints turned off see nothing. Lessons without a time of their own stay until hidden or the map changes.</p>
+<pre class="code">0  Activate the alarm...                        29 Respond to Virgil
+1  Alarm will sound when perimeter is breached  30 Retrieve the cola inside the store
+2  Answer the radio                             31 Shoot out the store window
+3  Begin the rock concert to signal the chopper 32 Shut down the carousel
+4  Begin the rock concert...                    33 Signal the boat with the Burger Tank sign
+5  Call for a boat rescue                       34 Summon a rescue
+6  Call the ferry                               35 Talk to the gun shop owner
+7  Close the door when everyone is in the trailer  36 The gates are open, run for the safe room!
+8  Deactivate the alarm on the third floor      37 The Laser Sight upgrade makes your weapon more accurate
+9  Deactivate the alarm to open the exit doors  38 The rescue boat has arrived, get on board!
+10 Deactivate the ride to stop the alarm        39 Turn on the power to open the gate
+11 Deliver the cola to the gun shop owner       40 Turn on the power to open the gate (survival)
+12 Go get fuel and return to the boat           41 Use the radio to call for help
+13 Hurry to the rescue vehicle!                 42 Use the radio...
+14 Lower the bridge                             43 Wait for everyone to be ready first
+15 Make your way to the helicopter on the other side  44 Wait! someone else is still pouring...
+16 Move the float                               45 Watch your fire! Car alarms everywhere!
+17 Not all of your teammates are ready          46 Whitaker will destroy this tanker and clear the path
+18 One more point and the survivors win this round!  47 You don't need to take pain pills
+19 Open the hatch                               48 You got the fuel - Return to the boat
+20 Open the store door...                       49 You have already used this Explosive Ammo upgrade
+21 Power up the coaster to start the ride       50 You have already used this Incendiary Ammo upgrade
+22 Prepare the stage lighting                   51 You must have a primary weapon to use this upgrade (explosive)
+23 Press the button to lower the drawbridge     52 ... (incendiary)
+24 Press the button to open the gates           53 ... (laser)
+25 Press the button...                          54 You picked up Explosive Ammunition
+26 Pry open the doors to escape...              55 You picked up Incendiary Ammunition
+27 Release door to exit the trailer             56 You'll need to fill the car with gas
+28 Rescue has arrived! Get aboard!</pre>
+<pre class="code">self locator.index( 13 )
+self locator.target( rescue_vehicle )
+self locator.time( 8 )
+self locator.show()</pre>
+<h3 id="screenoverlay">screenoverlay <span class="hsub">a material over the whole screen</span> <a class="hl" href="#screenoverlay" title="Link to this section">#</a></h3>
+<p class="txt">.send( "material" ) .show() .hide() .time( sec ) .clear()<br>Any material the players have. level = an env_screenoverlay (every player); a player = that player only.</p>
+<pre class="code">self screenoverlay.send( "effects/tp_eyefx/tpeye" )
+self screenoverlay.time( 2 )
+self screenoverlay.show()</pre>
+<h3 id="hudvote">hudvote <span class="hsub">CHudVote - a real vote with the game's vote panel</span> <a class="hl" href="#hudvote" title="Link to this section">#</a></h3>
+<pre class="txtblock">One vote at a time for the whole game (self or level makes no difference). Players vote with the game's
+own buttons (START = yes, BACK = no).
+.title( text )        the question
+.text( text )         a second line under it
+.team( n )            who may vote: -1 everyone (default), 2 survivors, 3 infected
+.broadcast( bool )    true = every player sees it, but only that team can vote
+.time( sec )          how long it is open (default 20)
+.passtext( text )     the line shown when it passes (default: the title)
+.show()               starts it   .hide() / .cancel() stop it   .pass() / .fail() end it now
+.visible()
+It ends when everyone who may vote has voted, or when the time runs out: it passes with more yes than no
+votes. The level is notified:</pre>
+<pre class="code">level notify( "vote", "pass" )   level notify( "vote", "failed" )   level notify( "vote", "canceled" )</pre>
+<p class="txt">"canceled" also comes when show() is called while a vote is already running (that new vote does not start).</p>
+<pre class="code">level hudvote.title( "Skip to the finale?" )
+level hudvote.text( "Majority wins" )
+level hudvote.team( 2 )
+level hudvote.broadcast( true )
+level hudvote.time( 15 )
+level hudvote.show()</pre>
+<pre class="code">function WaitForVote()
+{
+    waittill( "vote", result )
+    if ( result == "pass" ) ...
+}</pre>
+<h3 id="radialmenu">radialmenu <span class="hsub">CRadialMenu with your own directions</span> <a class="hl" href="#radialmenu" title="Link to this section">#</a></h3>
+<pre class="txtblock">.north( text ) .northeast .east .southeast .south .southwest .west .northwest .center( text )
+.show() .hide() .time( sec ) .clear() .visible()   .keys( north, east, south, west )
+While it is up the player points at a direction with the direction keys and takes it with +use; +reload
+cancels. Default keys: +alt1 = north, +alt2 = east, +grenade1 = south, +grenade2 = west; two
+neighbouring keys held together = the diagonal between them (+alt1 and +alt2 = northeast). Keys pressed together still count if
+they are let go one after the other. Set other keys with .keys() using a button from the "buttons" list
+below, as a constant or a command name; 0 = none:</pre>
+<pre class="code">self radialmenu.keys( "+speed", "+zoom", IN_GRENADE1, 0 )      // 0 = no west key</pre>
+<p class="txt">The picked direction is drawn as "&gt; text &lt;". The game's own highlight follows the player's stick (that is inside each player's game; the server cannot move it). The player is notified:</p>
+<pre class="code">self notify( "radial", "north" ) ... notify( "radial", "canceled" )</pre>
+<p class="txt">Everything sent to the menu has to fit one message (255 bytes, a limit inside every player's game): all nine directions with short texts fit (about 120 letters in total); longer texts are shortened, the longest first, and the console says so.<br>Directions without text cannot be picked. Texts stay set until changed or .clear(), also across .show()s. This one has to fit one message: the game only takes a single message for the whole menu (each new one replaces it), so it cannot be split like the message panel. level shows one menu to each player (each player picks on their own).</p>
+<pre class="code">self radialmenu.north( "Medkits" )
+self radialmenu.east( "Ammo" )
+self radialmenu.south( "Pills" )
+self radialmenu.center( "Pick a supply drop" )
+self radialmenu.show()
+self waittill( "radial", dir )
+if ( dir == "north" ) ...</pre>
+<h3 id="buttons">buttons <span class="hsub">every button press a script can see</span> <a class="hl" href="#buttons" title="Link to this section">#</a></h3>
+<pre class="txtblock">A player's held buttons:   NetProps.GetPropInt( player, "m_nButtons" ) &amp; IN_USE
+Each command below was pressed on the 360 and the bit read back on the server. "Pad" is the stock 360
+controller layout (joystick preset 1); other presets or custom binds move them around.</pre>
+<pre class="code">constant         value      command       pad (stock)
+IN_ATTACK        1          +attack       RT
+IN_JUMP          2          +jump         A
+IN_DUCK          4          +duck         LB
+IN_FORWARD       8          +forward      -  (keyboard / bind)
+IN_BACK          16         +back         -
+IN_USE           32         +use          X
+IN_TURNLEFT      128        +left         -
+IN_TURNRIGHT     256        +right        -
+IN_MOVELEFT      512        +moveleft     -  (IN_LEFT is the same bit in PC L4D2 scripts)
+IN_MOVERIGHT     1024       +moveright    -  (IN_RIGHT is the same bit in PC L4D2 scripts)
+IN_ATTACK2       2048       +attack2      LT
+IN_RELOAD        8192       +reload       B
+IN_ALT1          16384      +alt1         -
+IN_ALT2          32768      +alt2         -
+IN_SCORE         65536      +showscores   -  (+score too; Back = togglescores sets nothing)
+IN_SPEED         131072     +speed        -
+IN_WALK          262144     +walk         -
+IN_ZOOM          524288     +zoom         RS click
+IN_GRENADE1      8388608    +grenade1     -
+IN_GRENADE2      16777216   +grenade2     -
+IN_LOOKSPIN      33554432   +lookspin     RB   (360 only)</pre>
+<p class="txt">Commands marked "-" have no pad button by default; bind one ( bind "UP" "+speed" ) to use them. Not trackable (set no button bit): Y (lastinv), Back (togglescores), Start, the D-pad (slot3/4/5, impulse 100 flashlight), LS click (vocalize), and the commands +lookup +lookdown +moveup +movedown +strafe +klook +jlook +invaction +showstats. Weapon switches and the flashlight are not buttons. Not checked: whether the moving stick sets IN_FORWARD / IN_BACK / IN_MOVELEFT / IN_MOVERIGHT (only the commands were pressed in the test).<br>Bots were seen holding IN_RELOAD (8192) the whole time.<br>IN_DUCK can stay set a moment after -duck while the player stands back up.</p></main></div><footer>Generated 2026-12-19 14:11 by build_docs.py from the project sources - re-run it after editing them.</footer>
+<script>
+(function(){
+  var box=document.getElementById('pagefilter'); if(!box) return;
+  var rows=[].slice.call(document.querySelectorAll('tr.entry, table.md tbody tr, table.ref tbody tr'));
+  box.addEventListener('input',function(){
+    var q=box.value.toLowerCase().trim(), shown=0;
+    rows.forEach(function(r){var hit=!q||r.textContent.toLowerCase().indexOf(q)>=0; r.style.display=hit?'':'none'; if(hit)shown++;});
+    document.querySelectorAll('table.entries, table.md, table.ref').forEach(function(t){
+      var any=[].some.call(t.tBodies[0].rows,function(r){return r.style.display!=='none';});
+      var w=t.closest('.tablewrap')||t; w.style.display=(any||!q)?'':'none';});
+    var c=document.getElementById('filtercount'); if(c) c.textContent=q?shown+' rows':'';
+  });
+})();
+</script><script src="dev/nav.js"></script></body></html>

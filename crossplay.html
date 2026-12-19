@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crossplay &amp; PC install - L4D2 360 / PGK documentation</title><link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="index.html">L4D2 360 / PGK documentation</a><nav><a href="index.html">Overview</a><a href="features.html">Features</a><a href="hud_vscripting.html">HUD scripting</a><a href="commands.html">Commands &amp; cvars</a><a href="entities/index.html">Entities</a><a href="crossplay.html" class="on">Crossplay &amp; PC</a></nav></header><div class="layout"><aside class="side"><div class="filter"><input id="pagefilter" type="search" placeholder="Filter rows on this page" aria-label="Filter rows on this page"><span id="filtercount"></span></div><div class="toc"><a class="t1" href="#cp-guide">Player guide</a><a class="t2" href="#guide-overview">Overview</a><a class="t2" href="#guide-needs">What you need</a><a class="t2" href="#guide-kit">Files in this kit</a><a class="t2" href="#guide-a">A. Xbox joins a game hosted on the PC</a><a class="t2" href="#guide-internet">Internet server (direction A over the internet)</a><a class="t2" href="#guide-names">Xbox player names</a><a class="t2" href="#guide-b">B. PC joins a game hosted on the Xbox</a><a class="t2" href="#guide-maps">Maps</a><a class="t2" href="#guide-trouble">Troubleshooting</a><a class="t2" href="#guide-limits">Known limits</a><a class="t1" href="#cp-install">Installing the PC plugins</a><a class="t2" href="#inst-1-server">1. Server</a><a class="t2" href="#inst-2-client">2. Client</a><a class="t2" href="#inst-3-crossplay-optional">3. Crossplay (optional)</a><a class="t2" href="#inst-5-uninstall">5. Uninstall</a><a class="t2" href="#inst-add-ons-on-pc">Add-ons on PC</a><a class="t1" href="#cp-readmes">Package READMEs</a></div></aside><main><div class="banner"><span class="badge b-pc">PC</span> <span class="badge b-xbox">Xbox</span> Crossplay needs the PGK PC plugins and the crossplay Xbox engine.</div><h1>Crossplay &amp; PC install</h1><p>How Xbox 360 and PC Left 4 Dead 2 play together, and how to install the PC plugins. Everything here needs the PC plugins (PC side) and/or the crossplay engine (Xbox side).</p>
+<h2 id="cp-guide">Player guide <span class="hsub">crossplay_guide.html (kit)</span> <a class="hl" href="#cp-guide">#</a></h2>
+<div class="guide">
+
+<h3 id="guide-overview">Overview <a class="hl" href="#guide-overview">#</a></h3>
+<p>There are two directions. Both need the Xbox 360 to run the <b>crossplay engine</b>
+(<code>engine_360.dll</code> rev6h), which handles both of them. Each direction needs a different PC-side plugin.</p>
+<div class="g-cards">
+  <div class="g-card"><h5 id="guide-section">A. Xbox joins a PC server <a class="hl" href="#guide-section">#</a></h5>
+    <p>The PC runs a dedicated server with Metamod:Source and the <code>pgk_crossplay</code> plugin. The Xbox types <code>connect</code>.
+    PC players can join the same server normally.</p></div>
+  <div class="g-card"><h5 id="guide-section-2">B. PC joins an Xbox host <a class="hl" href="#guide-section-2">#</a></h5>
+    <p>The Xbox hosts a map. The PC game, started with <code>-insecure</code> and the <code>pgk_client</code> plugin, joins it with <code>xbox_join 1</code>.</p></div>
+</div>
+<div class="callout c-warn"><b>LAN, or internet for direction A.</b> Direction B needs both machines on the same local network.
+Direction A also works over the internet with <code>host_for_xbox_internet</code> (see <a href="#guide-internet">Internet server</a>). Xbox commands are typed in the
+Xbox game's developer console, which the modded Xbox build provides.</div>
+
+<h3 id="guide-needs">What you need <a class="hl" href="#guide-needs">#</a></h3>
+<div class="tablewrap"><table>
+  <tr><th></th><th>A. Xbox joins PC</th><th>B. PC joins Xbox</th></tr>
+  <tr><td>Xbox 360</td><td colspan="2">Crossplay engine (rev6h) deployed as <code>engine_360.dll</code> in the game's <code>bin</code> folder</td></tr>
+  <tr><td>PC</td><td>L4D2 Dedicated Server + Metamod:Source + <code>pgk_crossplay</code> + <code>cfg/pgk_crossplay.cfg</code></td>
+      <td>Left 4 Dead 2 (Steam) + <code>pgk_client</code> + <code>addons/pgk/xbox_dct/*.dct</code></td></tr>
+  <tr><td>Launch option</td><td>none special</td><td><code>-insecure</code> (required; plugins never load on VAC-secured games)</td></tr>
+  <tr><td>Port</td><td>Server port, UDP (kit default <code>11111</code>) open in the PC firewall</td><td>Xbox listens on UDP <code>27015</code></td></tr>
+</table></div>
+
+<h3 id="guide-kit">Files in this kit <a class="hl" href="#guide-kit">#</a></h3>
+<div class="tablewrap"><table>
+  <tr><th>File</th><th>What it does</th></tr>
+  <tr><td><code>host_for_xbox.sh</code> / <code>host_for_xbox.bat</code></td>
+      <td>Starts the dedicated server for direction A with the right options. It checks that the plugin and config are present, and prints the exact command to type on the Xbox.</td></tr>
+  <tr><td><code>host_for_xbox_internet.sh</code> / <code>host_for_xbox_internet.bat</code></td>
+      <td>The same for an internet server: <code>sv_lan 0</code>, <code>-insecure</code>, a server-browser name, and it prints the public address to give to players.</td></tr>
+  <tr><td><code>join_xbox_host.sh</code> / <code>join_xbox_host.bat</code></td>
+      <td>Starts L4D2 through Steam with <code>-insecure +xbox_join 1 +connect &lt;xbox-ip&gt;:27015</code> (direction B).</td></tr>
+  <tr><td><code>crossplay_guide.html</code></td><td>This page.</td></tr>
+</table></div>
+<p>On Linux, make the scripts executable once: <code>chmod +x *.sh</code>. You can run them from a terminal (kitty, Konsole…)
+or double-click them: if they are started without a terminal, they open one themselves (kitty, Konsole, GNOME Terminal,
+xfce4-terminal or xterm, whichever is installed).</p>
+<div class="callout c-info"><b>Is the server running?</b> The server <i>is</i> its terminal window: it runs while that window shows the
+server console, and you type server commands (<code>xbox_status</code>, <code>status</code>, <code>quit</code>) there.
+Closing the window stops it. To check from another terminal: <code>pgrep -a srcds_linux</code> (Linux) or Task Manager →
+<code>srcds.exe</code> (Windows). If the script says a server is already running on the port, it prints the PID to stop with
+<code>kill &lt;pid&gt;</code>.</div>
+
+
+<h3 id="guide-a">A. Xbox joins a game hosted on the PC <a class="hl" href="#guide-a">#</a></h3>
+
+<h4 id="guide-section-3">1. Start the PC server <a class="hl" href="#guide-section-3">#</a></h4>
+
+<div class="tabbody"><div class="tablabel">Linux</div><div class="g-cmd"><div class="g-lbl">Terminal (kit folder)</div><pre>./host_for_xbox.sh                    # c1m1_hotel on port 11111
+./host_for_xbox.sh c2m1_highway 11111  # another map / port
+L4D2DS=/path/to/server ./host_for_xbox.sh</pre></div></div>
+<div class="tabbody"><div class="tablabel">Windows</div><div class="g-cmd"><div class="g-lbl">Command Prompt (kit folder) — set L4D2DS at the top of the .bat first</div><pre>host_for_xbox.bat
+host_for_xbox.bat c2m1_highway 11111</pre></div></div>
+<div class="tabbody"><div class="tablabel">Manual</div><div class="g-cmd"><div class="g-lbl">Server folder (srcds_linux / srcds.exe)</div><pre>srcds_linux -game left4dead2 -console -nobreakpad -port 11111 +sv_lan 1 +sv_allowupload 0 +sv_allowdownload 0 +map c1m1_hotel</pre></div></div>
+
+<p>The options it uses:</p>
+<ul>
+  <li><code>+sv_allowupload 0 +sv_allowdownload 0</code> — no spray/file transfers. The Xbox writes file-transfer messages differently, and one stalls its loading at about 90% while a PC player with a spray is on the server.</li>
+  <li><code>+sv_lan 1</code> — LAN game. Set <code>SV_LAN=0</code> to change it.</li>
+  <li><code>+map …</code> — use a map the Xbox also has.</li>
+</ul>
+
+<h4 id="guide-player-limits">How many people can play <a class="hl" href="#guide-player-limits">#</a></h4>
+<div class="tablewrap"><table>
+<tr><th>Command on the host</th><th>Default</th><th>What it sets</th></tr>
+<tr><td><code>players N</code></td><td>4</td><td>Number of survivors: 1 to 16 on a PC server with the pgk_server plugin, 1 to 8 on an Xbox host.</td></tr>
+<tr><td><code>players_zombie N</code></td><td>4</td><td>Number of infected-team players in versus, scavenge and the PvP mutations: 1 to 16 on a PC server with pgk_server, 1 to 8 on an Xbox host. Co-op and survival don't use it.</td></tr>
+</table></div>
+<p>In versus and scavenge the host takes <code>players</code> + <code>players_zombie</code> people. For example, <code>players 6</code> and <code>players_zombie 3</code> is 6 against 3. Set both before loading the map. A PC server with more than 18 slots also needs <code>-maxplayers 32</code> on its command line.</p>
+
+<h4 id="guide-section-4">2. On the Xbox, from the main menu <a class="hl" href="#guide-section-4">#</a></h4>
+<div class="g-cmd"><div class="g-lbl">Xbox developer console</div><pre>developer 1; pc_connect 1; cl_allowdownload 0; cl_allowupload 0; connect &lt;pc-ip&gt;:11111</pre></div>
+<p>Find the PC's IP with <code>ip -4 addr</code> (Linux) or <code>ipconfig</code> (Windows). The Linux script prints it for you.
+Use the address on your home network (usually <code>192.168.x.x</code>), <b>not</b> a VPN address: the Xbox can't reach the PC through a VPN.</p>
+
+<h4 id="guide-section-5">PC players <a class="hl" href="#guide-section-5">#</a></h4>
+<p>PCs join the same server normally from the game console with <code>connect &lt;pc-ip&gt;:11111</code> (no
+<code>xbox_join</code>). That includes a game on the same PC as the server: use the LAN IP, <b>not</b> <code>127.0.0.1</code>,
+which this server does not answer on.</p>
+
+<h4 id="guide-section-6">3. Check it worked <a class="hl" href="#guide-section-6">#</a></h4>
+<ul>
+  <li>In the server window, <code>xbox_status</code> lists the Xbox.</li>
+  <li>On the Xbox, the PC players and bots appear on the HUD.</li>
+</ul>
+<div class="callout c-warn"><b>Restart the server before every new attempt.</b> If the Xbox reconnects to the same server, it comes
+back as an idle spectator and is kicked immediately. Type <code>quit</code> in the server window, then run the script again.</div>
+
+<h4 id="guide-install-server">Installing the server plugin <a class="hl" href="#guide-install-server">#</a></h4>
+<p>Skip this if your server already has it (the scripts warn you if something is missing).</p>
+<ol>
+  <li>Install the <b>Left 4 Dead 2 Dedicated Server</b> (SteamCMD app 222860) and <b>Metamod:Source</b> into its <code>left4dead2</code> folder.</li>
+  <li>From the <code>pgk_crossplay-linux</code> or <code>pgk_crossplay-windows</code> package, copy into <code>left4dead2/</code>:
+    <ul>
+      <li><code>addons/pgk_crossplay/</code> (plugin + <code>pgk_crossplay.games.txt</code>)</li>
+      <li><code>addons/metamod/pgk_crossplay.vdf</code></li>
+      <li><code>cfg/pgk_crossplay.cfg</code></li>
+    </ul></li>
+  <li>Check that <code>cfg/pgk_crossplay.cfg</code> contains:
+    <div class="g-cmd"><pre>xbox_connect 1          // accept Xbox 360 clients
+xbox_vdp_prefix 2       // auto-detect the 360 packet prefix
+xbox_peers ""
+xbox_log 1</pre></div></li>
+</ol>
+
+
+<h3 id="guide-internet">Internet server (direction A over the internet) <a class="hl" href="#guide-internet">#</a></h3>
+<p><b>Server browser:</b> players on your own network find the server by themselves. Players elsewhere choose "Add custom server" in
+the Xbox server browser and type your public address with the port, like <code>a.b.c.d:11111</code>. The server needs
+<code>allow_crossplay_browser_search 1</code> to show its message and map there.</p>
+<p>Same as A, but players connect from outside your home network. Xbox and PC players can both join.</p>
+<h4 id="guide-section-7">1. Forward the port on your router <a class="hl" href="#guide-section-7">#</a></h4>
+<ul>
+  <li>In your router's settings (often <i>Port forwarding</i>, <i>Virtual server</i> or <i>NAT</i>), forward <b>UDP</b> port
+  <code>11111</code> (or the port you pass to the script) to this PC's LAN address (<code>192.168.x.x</code>; the script prints it).
+  TCP is not needed.</li>
+  <li>Allow the same UDP port in the PC's firewall (Windows asks the first time <code>srcds.exe</code> starts; allow it on public networks too).</li>
+  <li>Players' own routers need nothing: the Xbox and PC games only make outgoing connections.</li>
+</ul>
+<h4 id="guide-section-8">2. Start the server <a class="hl" href="#guide-section-8">#</a></h4>
+
+<div class="tabbody"><div class="tablabel">Linux</div><div class="g-cmd"><div class="g-lbl">Terminal (kit folder)</div><pre>./host_for_xbox_internet.sh                    # c1m1_hotel on port 11111
+./host_for_xbox_internet.sh c2m1_highway 11111
+SV_NAME="My server" L4D2DS=/path/to/server ./host_for_xbox_internet.sh</pre></div></div>
+<div class="tabbody"><div class="tablabel">Windows</div><div class="g-cmd"><div class="g-lbl">Command Prompt (kit folder) — set L4D2DS at the top of the .bat first</div><pre>host_for_xbox_internet.bat
+host_for_xbox_internet.bat c2m1_highway 11111</pre></div></div>
+<div class="tabbody"><div class="tablabel">Manual</div><div class="g-cmd"><div class="g-lbl">Server folder (srcds_linux / srcds.exe)</div><pre>srcds_linux -game left4dead2 -console -condebug -nobreakpad -insecure -port 11111 +sv_lan 0 +sv_hibernate_when_empty 0 +hostname "L4D2 PC+Xbox crossplay" +sv_allowupload 0 +sv_allowdownload 0 +map c1m1_hotel</pre></div></div>
+<p>What is different from the LAN script:</p>
+<ul>
+  <li><code>+sv_lan 0</code> — the server logs on to Steam (anonymously, as a game server) and sends heartbeats to the master
+  server, so it can show up in the server browser. Xbox players are not checked by Steam: the plugin lets them in with the
+  Xbox CD-key login, the same as on a LAN.</li>
+  <li><code>-insecure</code> — required. PC players run the game with <code>-insecure</code> for <code>pgk_client</code>,
+  and an <code>-insecure</code> game can't join a VAC-secured server. PC players without the plugin can still join.</li>
+  <li><code>+sv_hibernate_when_empty 0</code> — so the server prints its public address about 20 seconds after start (the plugin runs
+  <code>status</code> once; <code>xbox_status_delay 0</code> turns that off).</li>
+  <li>On Linux it uses the same separate <code>HOME</code> (<code>&lt;server&gt;/.srvhome</code>) as the LAN script, so your Steam
+  client doesn't think L4D2 is running.</li>
+</ul>
+<h4 id="guide-section-9">3. Your public address <a class="hl" href="#guide-section-9">#</a></h4>
+<p>About 20 seconds after the map loads, the Linux script prints a box like:</p>
+<div class="g-cmd"><pre> PUBLIC ADDRESS (as Steam sees it): 203.0.113.7:11111
+ Xbox: developer 1; pc_connect 1; cl_allowdownload 0; cl_allowupload 0; connect 203.0.113.7:11111
+ PC:   connect 203.0.113.7:11111</pre></div>
+<p>On Windows, look for <code>udp/ip : … [ public 203.0.113.7:11111 ]</code> in the server window, or type <code>status</code> there.
+Your router's status page shows the same address (its WAN or Internet IP).</p>
+<div class="callout c-warn"><b>VPN:</b> if this PC sends its internet traffic through a VPN, Steam sees the VPN's address and nobody
+can reach the server there. Use the router's public IP (with the forwarded port), or turn the VPN off while hosting. The
+Linux script warns when the internet route doesn't go through your LAN interface.</div>
+<h4 id="guide-section-10">4. Joining <a class="hl" href="#guide-section-10">#</a></h4>
+<div class="g-cmd"><div class="g-lbl">Xbox developer console, from the main menu</div><pre>developer 1; pc_connect 1; cl_allowdownload 0; cl_allowupload 0; connect &lt;public-ip&gt;:11111</pre></div>
+<ul>
+  <li>Type the address as numbers. The Xbox can't look up host names (no DNS), so <code>connect myname.ddns.net:11111</code> won't work.</li>
+  <li>Players at home, on the same network as the server, use the server's LAN address instead. Many routers don't route
+  their own public address back inside (no "NAT loopback").</li>
+  <li>PC players: start the game with <code>-insecure</code> if they use <code>pgk_client</code>, then <code>connect &lt;public-ip&gt;:11111</code> in the console.</li>
+</ul>
+<div class="callout c-info"><b>Not tested over a real internet connection yet.</b> On a LAN, the Xbox engine sends ordinary UDP to the address
+you type, and no part of it checks whether the address is local. The server side (<code>sv_lan 0</code>, Steam logon, an Xbox player staying
+connected) was tested on this PC. Whether the Xbox's network stack sends its non-Live UDP out through your router to an internet address has to be tried for real.
+If the server's <code>xbox_status</code> shows no packets from the Xbox, it doesn't.</div>
+
+
+<h3 id="guide-names">Xbox player names <a class="hl" href="#guide-names">#</a></h3>
+<p>An Xbox joining by IP sends its <code>name</code> setting, not its gamertag. The stock Xbox game never fills that setting in, so it
+says <code>unnamed</code>. There are three ways to fix this:</p>
+<ul>
+  <li><b>On the Xbox:</b> add <code>name &lt;gamertag&gt;</code> to the connect line, e.g.
+  <code>developer 1; pc_connect 1; name &lt;gamertag&gt;; cl_allowdownload 0; cl_allowupload 0; connect …</code></li>
+  <li><b>Xbox crossplay engine rev6i</b> (not deployed yet): on <code>connect</code>, if the name is still <code>unnamed</code>, it sets it from the signed-in gamertag automatically.</li>
+  <li><b>On the server:</b> <code>xbox_names "192.168.x.y=&lt;gamertag&gt;"</code> (several entries separated by commas) names Xboxes by their IP address.
+  Any other Xbox that sends <code>unnamed</code> becomes <code>xbox_unnamed</code> (default <code>Xbox</code>, with <code>(1)</code>, <code>(2)</code>… added for duplicates).
+  Put the setting in <code>cfg/pgk_crossplay.cfg</code>.</li>
+</ul>
+<p>The name is used everywhere the server shows it: <code>status</code>, chat, the scoreboard and the HUD, for PC players and Xboxes alike.</p>
+
+
+<h3 id="guide-b">B. PC joins a game hosted on the Xbox <a class="hl" href="#guide-b">#</a></h3>
+
+<h4 id="guide-section-11">1. Host on the Xbox <a class="hl" href="#guide-section-11">#</a></h4>
+<p>Boot the game fresh to the main menu, then type:</p>
+<div class="g-cmd"><div class="g-lbl">Xbox developer console</div><pre>developer 1; sv_cheats 1; pc_connect 1; sv_lan 1; director_afk_timeout 999999; sb_all_bot_game 1
+map c1m1_hotel coop</pre></div>
+<div class="callout c-bad"><b>Never type <code>map</code> while already in a map</b> — the Xbox loader deadlocks. To change maps, reboot the game and start from the main menu.</div>
+<p>Wait until the map has fully loaded on the Xbox. Its IP is shown in your Xbox network settings (or your router's device list).</p>
+
+<p>For more players, or uneven versus teams, set <code>players</code> and <code>players_zombie</code> before the map: see <a href="#guide-player-limits">How many people can play</a>.</p>
+<h4 id="guide-section-12">2. Join from the PC <a class="hl" href="#guide-section-12">#</a></h4>
+<p>L4D2 must be closed before you run the script; Steam ignores launch options when the game is already running.</p>
+
+<div class="tabbody"><div class="tablabel">Linux</div><div class="g-cmd"><div class="g-lbl">Terminal (kit folder)</div><pre>./join_xbox_host.sh &lt;xbox-ip&gt;</pre></div></div>
+<div class="tabbody"><div class="tablabel">Windows</div><div class="g-cmd"><div class="g-lbl">Command Prompt (kit folder), or double-click it and enter the IP</div><pre>join_xbox_host.bat &lt;xbox-ip&gt;</pre></div></div>
+<div class="tabbody"><div class="tablabel">Manual</div><div class="g-cmd"><div class="g-lbl">Steam → L4D2 → Properties → Launch options: <code>-insecure</code>, then in the game console</div><pre>xbox_join 1
+connect &lt;xbox-ip&gt;:27015</pre></div></div>
+
+<h4 id="guide-section-13">3. Check it worked <a class="hl" href="#guide-section-13">#</a></h4>
+<p>You load into the map as an extra survivor and appear on the Xbox HUD. The PC console prints <code>[PGK] xbox_join:</code> lines. A good join shows, in order:</p>
+<ul>
+  <li><code>S2C_CHALLENGE from the 360 host</code></li>
+  <li><code>360 host map CRC 00000000 -&gt; …</code></li>
+  <li><code>360 string-table dictionary … CRC matches the host</code></li>
+  <li><code>entity schema from the host's SendTables: … classes</code></li>
+  <li><code>CreateDecoders with mismatches allowed (360 server classes): ok</code></li>
+  <li><code>Receiving uncompressed update from server</code> — then you are in game.</li>
+</ul>
+<p>An occasional <code>explicit deletion(s) rewritten</code> line is normal.</p>
+
+<h4 id="guide-install-client">Installing the client plugin <a class="hl" href="#guide-install-client">#</a></h4>
+<p>Into <code>Left 4 Dead 2/left4dead2/addons/</code>, from the <code>pgk_client-linux-release</code> or <code>pgk_client-windows-release</code> package:</p>
+<ul>
+  <li><code>pgk_client.vdf</code></li>
+  <li><code>pgk/pgk_client.so</code> (Linux) or <code>pgk/pgk_client.dll</code> (Windows), and <code>pgk/pgk_client.games.txt</code></li>
+  <li><code>pgk/xbox_dct/&lt;map&gt;.dct</code> — one per map you want to join (see <a href="#guide-maps">Maps</a>)</li>
+</ul>
+<p>The plugin only loads when the game is started with <code>-insecure</code>. Without it the game is the normal, VAC-secured game.</p>
+
+<h3 id="guide-maps">Maps <a class="hl" href="#guide-maps">#</a></h3>
+<p>For direction B the PC needs the Xbox's string-table dictionary for the map, at <code>addons/pgk/xbox_dct/&lt;map&gt;.dct</code>.
+These files come from your own Xbox copy of the game. Without the file, the PC refuses the join safely (see Troubleshooting). Currently available:</p>
+<p><code>c1m1_hotel c1m2_streets c1m3_mall c1m4_atrium · c2m1_highway c2m2_fairgrounds c2m3_coaster c2m4_barns c2m5_concert ·
+c3m1_plankcountry c3m2_swamp c3m3_shantytown c3m4_plantation · c4m1_milltown_a c4m2_sugarmill_a c4m3_sugarmill_b c4m4_milltown_b
+c4m5_milltown_escape · c5m1_waterfront c5m2_park c5m3_cemetery c5m4_quarter c5m5_bridge</code></p>
+<p>For direction A, any map that both the PC server and the Xbox have will do.</p>
+
+<h3 id="guide-trouble">Troubleshooting <a class="hl" href="#guide-trouble">#</a></h3>
+<div class="tablewrap"><table>
+  <tr><th>Symptom</th><th>Cause / fix</th></tr>
+  <tr><td>Xbox gets kicked a moment after loading in (A)</td>
+      <td>The server runs an old plugin (before 0.2.0: it must say <code>idle kick off</code> at the start), or the Xbox reconnected to a server it was already on. Restart the server with the kit script.</td></tr>
+  <tr><td>Xbox loading stops at about 90% (A); server log shows <code>unknown net message (36)</code> / <code>net_File … downloads/….dat</code></td>
+      <td>A spray (file) transfer between the Xbox and the server. The plugin now reads the Xbox's file messages correctly and
+      skips spray transfers with Xboxes (<code>xbox_custom_files 0</code>, the default). The kit scripts also start the server with
+      <code>sv_allowupload 0; sv_allowdownload 0</code>, and the Xbox connect line adds <code>cl_allowdownload 0; cl_allowupload 0</code>.
+      If it still happens, reboot the Xbox, restart the server and keep the server log.</td></tr>
+  <tr><td>Xbox never connects (A)</td>
+      <td>Check <code>xbox_connect 1</code> in <code>cfg/pgk_crossplay.cfg</code>, that the UDP port is open in the firewall, and that the Xbox used <code>pc_connect 1</code> before <code>connect</code>. <code>xbox_status</code> on the server shows whether packets arrive.</td></tr>
+  <tr><td>Nothing happens on <code>connect</code> (B)</td>
+      <td>The Xbox must have run <code>pc_connect 1</code> <i>before</i> <code>map</code>, and the map must be fully loaded. Check the IP and port 27015.</td></tr>
+  <tr><td><code>xbox_join: FAIL-SAFE: &lt;reason&gt; - disconnecting</code> (B)</td>
+      <td>Something from the Xbox couldn't be translated, so the PC disconnected cleanly instead of guessing. A missing map <code>.dct</code> is the most common cause. Otherwise, keep the console log and report the reason line.</td></tr>
+  <tr><td>"Unknown command xbox_join" / no <code>[PGK]</code> lines</td>
+      <td>pgk_client didn't load: the game wasn't started with <code>-insecure</code>, or <code>addons/pgk_client.vdf</code> is missing.</td></tr>
+  <tr><td>Steam says Left 4 Dead 2 is already running while the server runs</td>
+      <td>The dedicated server attached itself to your Steam client as app 550. <code>host_for_xbox.sh</code> prevents this by
+      starting the server with its own <code>HOME</code> (<code>&lt;server&gt;/.srvhome</code>), so it can't see your Steam client.
+      Stop any server started some other way and start it with the script. (Windows: not seen/tested yet.)</td></tr>
+  <tr><td>Xbox player shows as <code>unnamed</code> or <code>Xbox</code></td>
+      <td>See <a href="#guide-names">Xbox player names</a>.</td></tr>
+  <tr><td>Internet: the Xbox or PC can't connect, LAN works</td>
+      <td>Check the UDP port forward and that you're using the router's public IP (not a VPN address), and type the IP as numbers on the Xbox.
+      Players on the same network as the server must use its LAN IP. <code>xbox_status</code> shows whether any Xbox packets arrived.</td></tr>
+  <tr><td>Plugin warning popup when leaving</td>
+      <td>Suppressed by default (it used to crash when an Xbox host dropped the PC). <code>pgk_plugin_warning 1</code> brings the stock popup back.</td></tr>
+</table></div>
+<p>For bug reports in direction B, record the session: run <code>xbox_join_capture /path/without/spaces/host.cap</code> before <code>connect</code>.</p>
+
+<h3 id="guide-limits">Known limits <a class="hl" href="#guide-limits">#</a></h3>
+<ul>
+  <li>Tested on hardware with the Linux PC builds: Xbox joins PC (21-minute session) and PC joins Xbox (5-minute session on c1m1_hotel). The Windows builds compile but have not been tested.</li>
+  <li>No Xbox Live or Steam matchmaking: connect by IP. Direction A also works as an internet server (not yet tested over a real internet connection). Direction B is LAN only.</li>
+  <li>The Xbox must be booted fresh for each hosted map (B).</li>
+</ul>
+
+</div>
+<h2 id="cp-install">Installing the PC plugins <span class="hsub">pc_port/INSTALL.md</span> <a class="hl" href="#cp-install">#</a></h2>
+<h2 id="inst-pgk-for-pc-left-4-dead-2-installing">PGK for PC Left 4 Dead 2: installing <a class="hl" href="#inst-pgk-for-pc-left-4-dead-2-installing">#</a></h2>
+<p>PGK for PC is the Xbox 360 PGK feature set ported to PC L4D2 (2.2.4.3). It has three independent parts:</p>
+<div class="tablewrap"><table class="md"><thead><tr><th>Package</th><th>What</th><th>Runs on</th><th>Needs</th></tr></thead><tbody>
+<tr><td><code>pgk_server-&lt;os&gt;-&lt;flavour&gt;</code></td><td><code>pgk_server</code> (server features) + <code>pgk_vscript</code> (the PGK Squirrel 3 / GSC script VM) + gamedata</td><td>dedicated or listen server</td><td>Metamod:Source 1.12</td></tr>
+<tr><td><code>pgk_client-&lt;os&gt;-&lt;flavour&gt;</code></td><td>client plugin: menus, radial, glow, weapon prediction for per-instance weapons, ...</td><td>the game client</td><td>the <code>-insecure</code> launch option</td></tr>
+<tr><td><code>pgk_crossplay-&lt;os&gt;</code> (optional)</td><td>lets Xbox 360 PGK clients join a PC server</td><td>dedicated server</td><td>Metamod:Source 1.12</td></tr>
+</tbody></table></div>
+<p><code>&lt;os&gt;</code> is <code>linux</code> or <code>windows</code>. <code>&lt;flavour&gt;</code> is <code>release</code>. The zips are in <code>release/zips/</code>; the same trees, unzipped, are in <code>release/&lt;package&gt;/</code>. Every package is laid out relative to the game's <code>left4dead2/</code> folder: copy its <code>addons</code> (and <code>cfg</code>) folder there.</p>
+<p>What each feature does: <code>FEATURES_PC.md</code> (in the source tree).</p>
+<h3 id="inst-1-server">1. Server <a class="hl" href="#inst-1-server">#</a></h3>
+<ol>
+<li><b>Install Metamod:Source 1.12</b> (<a href="https://www.sourcemm.net/downloads.php,">https://www.sourcemm.net/downloads.php,</a> branch 1.12, the build for your OS) into <code>left4dead2/</code>. You get <code>addons/metamod.vdf</code> and <code>addons/metamod/bin/</code>. Older Metamod versions are not supported. PGK is built against the 1.12 plugin API and tested with mmsource 1.12.0-git1231.
+</li>
+<li>Copy <code>addons/</code> from <code>pgk_server-&lt;os&gt;-release.zip</code> into <code>left4dead2/</code>. It adds:
+<ul>
+<li><code>addons/metamod/pgk_server.vdf</code>, <code>addons/metamod/pgk_vscript.vdf</code>
+</li>
+<li><code>addons/pgk/pgk_server.so|dll</code>, <code>addons/pgk/pgk.games.txt</code>
+</li>
+<li><code>addons/pgk_vscript/pgk_vscript.so|dll</code>, <code>addons/pgk_vscript/pgk_vscript.games.txt</code>
+</li></ul>
+</li>
+<li>Start the server as usual. Keep <code>-nobreakpad</code> on Linux srcds command lines.
+</li>
+<li>Check in the server console:
+<ul>
+<li><code>meta list</code> shows <code>PGK</code> and <code>pgk_vscript</code>
+</li>
+<li>the load line <code>[PGK] 0.1.0 release loaded, N/N features active</code>
+</li>
+<li><code>pgk_features</code> lists every feature and whether it is on
+</li></ul>
+</li></ol>
+<p><b>SourceMod.</b> PGK coexists with SourceMod 1.12. Install SourceMod as usual (it is just another Metamod plugin). Every PGK test ran with SourceMod 1.12 loaded. PGK does not replace or need any SourceMod plugin.</p>
+<p><b>Game updates.</b> On Linux, PGK finds game functions by symbol name (dedicated-server <code>server_srv.so</code>). It falls back to the byte signatures in <code>pgk.games.txt</code> for the stripped <code>server.so</code> of a listen server. On Windows it uses the signatures. If something is not found after an update, PGK logs it once and turns off only the feature that needs it. The rest keeps working.</p>
+<p><b>Listen server (host plays on PC).</b> Metamod and the server package can also go into the game client's <code>left4dead2/</code>; they work in the listen server it hosts. On Linux, the client's <code>server.so</code> is stripped, and PGK covers that with the <code>linux_sig</code> / <code>linux_slot</code> gamedata entries.</p>
+<h4 id="inst-server-cvars">Server cvars <a class="hl" href="#inst-server-cvars">#</a></h4>
+<div class="tablewrap"><table class="md"><thead><tr><th>Cvar</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>players</code></td><td>4</td><td>Number of survivors (1..16). More than 4 also fills the team with bots up to this number.</td></tr>
+<tr><td><code>players_zombie</code></td><td>4</td><td>Infected-team players (1..16) in versus, scavenge and the PvP mutations. The server takes <code>players</code> + <code>players_zombie</code> people in those modes. More than 18 slots need <code>-maxplayers 32</code> on the server's command line.</td></tr>
+<tr><td><code>l4d2_only</code></td><td>1</td><td>1 = extra survivors are clones of the map's cast. 0 = extras are the other cast.</td></tr>
+<tr><td><code>friendly_fire</code></td><td>1</td><td>0 = survivors don't damage each other.</td></tr>
+<tr><td><code>deload_guns</code></td><td>0</td><td>1 = maps loaded afterwards place no guns (weapon spawns removed; the starting pistol is kept).</td></tr>
+<tr><td><code>say_wait_time</code></td><td>0.66</td><td>Chat flood delay in seconds (0 = none).</td></tr>
+<tr><td><code>player_mimic</code></td><td>0</td><td>Player index whose commands everyone (or bots, <code>pgk_mimic_bots 1</code>) copies. 0 = off.</td></tr>
+<tr><td><code>pgk_mimic_bots</code></td><td>0</td><td><code>player_mimic</code> applies to bots too.</td></tr>
+<tr><td><code>ef_hidefromparent</code></td><td>1</td><td>Who sees an <code>effects 1024</code> entity parented to a player: 0 never, 1 only in a third-person view, 2 always.</td></tr>
+<tr><td><code>pgk_wpn_log</code></td><td>0</td><td>Log every <code>pgk_wpn</code> line sent to pgk_client clients.</td></tr>
+<tr><td><code>pgk_unlock_cvars</code></td><td>1</td><td>Unhide the game's development-only commands/cvars at load. <code>pgk_unlock</code> unhides them on demand.</td></tr>
+<tr><td><code>pgk_debug</code></td><td>0</td><td>Extra PGK logging.</td></tr>
+<tr><td><code>pgk_vscript_gsc</code></td><td>1</td><td>Use the PGK Squirrel 3 / GSC VM for VScript (0 = stock VM).</td></tr>
+<tr><td><code>vscript_terminate_time</code></td><td>0.1</td><td>Seconds a script call may run before it is stopped. 0 = no limit.</td></tr>
+<tr><td><code>vscript_inplace_assign</code></td><td>0</td><td>1 = assigning a new array/table/function to a variable that holds one of the same kind updates the old one in place (Xbox behaviour).</td></tr>
+<tr><td><code>pgk_vscript_deadnull</code></td><td>1</td><td>A removed entity reads as null in scripts.</td></tr>
+</tbody></table></div>
+<h4 id="inst-server-commands-release">Server commands (release) <a class="hl" href="#inst-server-commands-release">#</a></h4>
+<div class="tablewrap"><table class="md"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>reload_weapons</code></td><td>Re-read the weapon scripts, without needing cheats.</td></tr>
+<tr><td><code>reload_soundscripts</code></td><td>Re-read the sound scripts.</td></tr>
+<tr><td><code>pgk_weapon &lt;ent&gt; [prop [value]]</code></td><td>Read or change one weapon instance (API: <code>server/API.md</code>).</td></tr>
+<tr><td><code>pgk_features</code></td><td>List the PGK server features and whether each is on.</td></tr>
+<tr><td><code>pgk_hooks</code></td><td>List the hooks that have fired, with hit counts.</td></tr>
+<tr><td><code>pgk_gamedata &lt;name&gt;</code></td><td>Resolve a gamedata signature or offset now.</td></tr>
+<tr><td><code>pgk_unlock</code></td><td>Unhide the development-only commands and cvars now.</td></tr>
+<tr><td><code>pgk_count &lt;class-prefix&gt;</code></td><td>Count live entities whose class starts with the prefix.</td></tr>
+<tr><td><code>pgk_vscript_status</code></td><td>Which VM the server uses.</td></tr>
+</tbody></table></div>
+<p>Statistics commands: <code>pgk_weapon_stats</code>, <code>pgk_players_stats</code>, <code>pgk_ability_stats</code>, <code>pgk_allow_infected_stats</code>, <code>pgk_walljump_stats</code>, <code>pgk_mimic_stats</code>, <code>pgk_transmit_stats</code>, <code>pgk_wpn_line &lt;ent&gt;</code>.</p>
+<p>The Xbox console commands and entity keys (<code>give &lt;any melee&gt;</code>, <code>ent_fire</code>, <code>allow_infected</code>, <code>takecontrol</code>, <code>@name@</code>, the GSC script extensions, ...) are listed in <code>FEATURES_PC.md</code>.</p>
+<h3 id="inst-2-client">2. Client <a class="hl" href="#inst-2-client">#</a></h3>
+<ol>
+<li>Copy <code>addons/</code> from <code>pgk_client-&lt;os&gt;-release.zip</code> into the game's <code>Left 4 Dead 2/left4dead2/</code>. It adds <code>addons/pgk_client.vdf</code>, <code>addons/pgk/pgk_client.so|dll</code> and <code>addons/pgk/pgk_client.games.txt</code>. The client plugin does not need Metamod.
+</li>
+<li><b>Add the <code>-insecure</code> launch option</b>: Steam &gt; Library &gt; Left 4 Dead 2 &gt; Properties &gt; Launch Options. The game loads client plugins only when started with <code>-insecure</code>. Without it, the plugin simply doesn't load.
+</li>
+<li>Check: at startup the console prints <code>[PGK] pgk_client 0.1.0 release loaded ...</code>, and <code>plugin_print</code> lists it.
+</li></ol>
+<p>Client cvars:</p>
+<ul>
+<li><code>pgk_client</code> (1): tells PGK servers that this client has the plugin, so they send per-instance weapon data.
+</li>
+<li><code>client_menu_size</code>, <code>client_menu_fontsize</code>, <code>client_menu_pos_x</code> / <code>_y</code>, <code>client_menu_text_color</code> / <code>_title_color</code> / <code>_highlight_color</code> / <code>_panel_color</code>: the look of <code>show_menu</code> menus.
+</li></ul>
+<h4 id="inst-no-vac">No VAC <a class="hl" href="#inst-no-vac">#</a></h4>
+<ul>
+<li><code>-insecure</code> turns VAC off for the client. An insecure client can only join insecure servers: LAN servers (<code>sv_lan 1</code>), servers started with <code>-insecure</code>, and its own listen server. It cannot join VAC-secured servers. A dedicated server meant for players with the client plugin must therefore run with <code>-insecure</code>.
+</li>
+<li>PGK does not bypass or touch VAC. On a secure server nothing client-side loads.
+</li>
+<li>To play normally again, remove <code>-insecure</code>. The plugin files can stay; they are ignored.
+</li>
+<li>The server plugins (Metamod, PGK, SourceMod) do not need <code>-insecure</code>. Players without the client plugin get every server-side feature. What they miss is client-side: menus, radial, glow, and prediction of per-instance weapon stats.
+</li></ul>
+<h3 id="inst-3-crossplay-optional">3. Crossplay (optional) <a class="hl" href="#inst-3-crossplay-optional">#</a></h3>
+<p><code>pgk_crossplay-&lt;os&gt;.zip</code> lets Xbox 360 PGK clients join a PC dedicated server.</p>
+<ol>
+<li>Install Metamod 1.12 (above).
+</li>
+<li>Copy the package's <code>addons/</code> and <code>cfg/</code> into <code>left4dead2/</code>.
+</li>
+<li>Settings go in <code>cfg/pgk_crossplay.cfg</code> (run when the plugin loads):
+<ul>
+<li><code>xbox_connect 1</code> accepts 360 clients
+</li>
+<li><code>xbox_log</code>
+</li>
+<li><code>xbox_peers</code>
+</li></ul>
+</li>
+<li>Check with <code>xbox_status</code>.
+</li></ol>
+<p>It is independent of pgk_server: install it alone or next to it. The Xbox side and the network setup are described in <code>CROSSPLAY.md</code>.</p>
+<h3 id="inst-5-uninstall">5. Uninstall <a class="hl" href="#inst-5-uninstall">#</a></h3>
+<ul>
+<li>Server: delete <code>addons/metamod/pgk_server.vdf</code>, <code>addons/metamod/pgk_vscript.vdf</code>, <code>addons/pgk/</code> and <code>addons/pgk_vscript/</code>.
+</li>
+<li>Crossplay: delete <code>addons/metamod/pgk_crossplay.vdf</code>, <code>addons/pgk_crossplay/</code> and <code>cfg/pgk_crossplay.cfg</code>.
+</li>
+<li>Client: delete <code>addons/pgk_client.vdf</code> and <code>addons/pgk/</code>. Remove <code>-insecure</code>.
+</li></ul>
+<h3 id="inst-add-ons-on-pc">Add-ons on PC <a class="hl" href="#inst-add-ons-on-pc">#</a></h3>
+<p><b>addons_allow_dangerous</b> (default 0). Add-ons can contain cfg files and captions, but the game ignores them. Set it to 1 to use them. An add-on can then run console commands on your PC, so only do this with add-ons you trust. Type it in the console, or put <code>addons_allow_dangerous 1</code> in <code>left4dead2/cfg/autoexec.cfg</code> to keep it on. Servers, scripts, binds, aliases, launch options and add-ons cannot change it. Your own config.cfg and autoexec.cfg always win over an add-on's. When captions are reloaded the console shows two harmless lines about <code>closecaption_pgk_reload.txt</code>.</p>
+<p><b>Add-ons without internet.</b> If Steam is not logged in, the game uses the workshop add-ons already on your disk after about 5 seconds. Restart the game once you are online again to get updates. Needs the PGK client plugin (<code>-insecure</code>).</p>
+<h2 id="cp-readmes">Package READMEs <a class="hl" href="#cp-readmes">#</a></h2>
+<h3 id="cp-readme-pgk-client-linux-release">pgk_client-linux-release <a class="hl" href="#cp-readme-pgk-client-linux-release">#</a></h3><pre class="code">PGK client plugin for PC Left 4 Dead 2 (linux, release flavour) - 2026-12-08
+
+IT NEEDS THE -insecure LAUNCH OPTION. The game only loads client plugins (addons/*.vdf "Plugin") when it is started
+with -insecure. Steam: Library &gt; Left 4 Dead 2 &gt; Properties &gt; Launch Options: -insecure
+
+With -insecure you can only join servers that are insecure too (sv_lan 1 / -insecure servers, listen servers), not
+VAC-secured ones. Remove -insecure (the plugin then simply does not load) to play on normal servers again.
+This is not a VAC bypass: nothing loads on secure servers.
+
+Install: copy the "addons" folder of this package into Left 4 Dead 2/left4dead2/ (the client game folder, not a
+dedicated server). It does not need Metamod. Uninstall: delete addons/pgk_client.vdf.
+Check: the console shows the pgk_client load line at startup; "plugin_print" lists it.
+Full instructions: INSTALL.md.
+</pre>
+<h3 id="cp-readme-pgk-client-windows-release">pgk_client-windows-release <a class="hl" href="#cp-readme-pgk-client-windows-release">#</a></h3><pre class="code">PGK client plugin for PC Left 4 Dead 2 (windows, release flavour) - 2026-12-08
+
+IT NEEDS THE -insecure LAUNCH OPTION. The game only loads client plugins (addons/*.vdf "Plugin") when it is started
+with -insecure. Steam: Library &gt; Left 4 Dead 2 &gt; Properties &gt; Launch Options: -insecure
+
+With -insecure you can only join servers that are insecure too (sv_lan 1 / -insecure servers, listen servers), not
+VAC-secured ones. Remove -insecure (the plugin then simply does not load) to play on normal servers again.
+This is not a VAC bypass: nothing loads on secure servers.
+
+Install: copy the "addons" folder of this package into Left 4 Dead 2/left4dead2/ (the client game folder, not a
+dedicated server). It does not need Metamod. Uninstall: delete addons/pgk_client.vdf.
+Check: the console shows the pgk_client load line at startup; "plugin_print" lists it.
+Full instructions: INSTALL.md.
+</pre>
+<h3 id="cp-readme-pgk-crossplay-linux">pgk_crossplay-linux <a class="hl" href="#cp-readme-pgk-crossplay-linux">#</a></h3><pre class="code">PGK crossplay (OPTIONAL) for a PC Left 4 Dead 2 dedicated server (linux) - 2026-12-08
+Lets Xbox 360 clients running the PGK build join this PC server. Not needed for anything else.
+Needs Metamod:Source 1.12. Independent of pgk_server (can be installed alone or together with it).
+Copy "addons" and "cfg" into left4dead2/. Settings: cfg/pgk_crossplay.cfg. Status: xbox_status.
+Full instructions: INSTALL.md and CROSSPLAY.md.
+</pre>
+<h3 id="cp-readme-pgk-crossplay-windows">pgk_crossplay-windows <a class="hl" href="#cp-readme-pgk-crossplay-windows">#</a></h3><pre class="code">PGK crossplay (OPTIONAL) for a PC Left 4 Dead 2 dedicated server (windows) - 2026-12-08
+Lets Xbox 360 clients running the PGK build join this PC server. Not needed for anything else.
+Needs Metamod:Source 1.12. Independent of pgk_server (can be installed alone or together with it).
+Copy "addons" and "cfg" into left4dead2/. Settings: cfg/pgk_crossplay.cfg. Status: xbox_status.
+Full instructions: INSTALL.md and CROSSPLAY.md.
+</pre>
+<h3 id="cp-readme-pgk-server-linux-release">pgk_server-linux-release <a class="hl" href="#cp-readme-pgk-server-linux-release">#</a></h3><pre class="code">PGK server for PC Left 4 Dead 2 (linux, release flavour) - 2026-12-08
+Needs Metamod:Source 1.12 installed first (addons/metamod.vdf + addons/metamod/bin).
+Copy the "addons" folder of this package into left4dead2/ and restart the server.
+Check: "meta list" lists PGK and pgk_vscript; "pgk_features" lists the features.
+Full instructions: INSTALL.md (in the package root / pc_port/INSTALL.md).
+</pre>
+<h3 id="cp-readme-pgk-server-windows-release">pgk_server-windows-release <a class="hl" href="#cp-readme-pgk-server-windows-release">#</a></h3><pre class="code">PGK server for PC Left 4 Dead 2 (windows, release flavour) - 2026-12-08
+Needs Metamod:Source 1.12 installed first (addons/metamod.vdf + addons/metamod/bin).
+Copy the "addons" folder of this package into left4dead2/ and restart the server.
+Check: "meta list" lists PGK and pgk_vscript; "pgk_features" lists the features.
+Full instructions: INSTALL.md (in the package root / pc_port/INSTALL.md).
+</pre></main></div><footer>Generated 2026-12-19 14:11 by build_docs.py from the project sources - re-run it after editing them.</footer>
+<script>
+(function(){
+  var box=document.getElementById('pagefilter'); if(!box) return;
+  var rows=[].slice.call(document.querySelectorAll('tr.entry, table.md tbody tr, table.ref tbody tr'));
+  box.addEventListener('input',function(){
+    var q=box.value.toLowerCase().trim(), shown=0;
+    rows.forEach(function(r){var hit=!q||r.textContent.toLowerCase().indexOf(q)>=0; r.style.display=hit?'':'none'; if(hit)shown++;});
+    document.querySelectorAll('table.entries, table.md, table.ref').forEach(function(t){
+      var any=[].some.call(t.tBodies[0].rows,function(r){return r.style.display!=='none';});
+      var w=t.closest('.tablewrap')||t; w.style.display=(any||!q)?'':'none';});
+    var c=document.getElementById('filtercount'); if(c) c.textContent=q?shown+' rows':'';
+  });
+})();
+</script><script src="dev/nav.js"></script></body></html>
